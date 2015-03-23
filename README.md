@@ -64,7 +64,7 @@ $myPdfString = $pdf->fromUri('http://google.com/')->toString();
 
 ```php
 
-$pdf->source('http://google.com/')
+$pdf->fromUri('http://google.com/')
 
 	// With landscape orientation;
 	->orienation('Landscape')
