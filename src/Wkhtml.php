@@ -41,18 +41,42 @@ class Wkhtml
     /** @var bool */
     protected $generated    = false;
 
-
+    protected $wkhtmlLocations = [
+        '/usr/bin/wkhtmltopdf', // Ubuntu
+        '/usr/local/bin/wkhtmltopdf', // Mac
+    ];
     /**
      * @param string            $wkhtmlPath
      * @param LoggerInterface   $logger
      */
-    public function __construct($wkhtmlPath, LoggerInterface $logger=null)
+    public function __construct($wkhtmlPath=null, LoggerInterface $logger=null)
     {
+        $wkhtmlPath = $this->findWkhtml($wkhtmlPath);
         (new Assert($wkhtmlPath))->notEmpty()->file();
         $this->wkhtmlPath   = $wkhtmlPath;
         $this->logger       = $logger ? $logger : new NullLogger();
         $this->tempPath(sys_get_temp_dir());
         $this->tempFile(str_replace($this->tempPath, '', tempnam($this->tempPath, 'pdf')));
+    }
+
+    /**
+     * @param string $wkhtmlPath
+     * @return string|null
+     */
+    protected function findWkhtml($wkhtmlPath)
+    {
+        if ( ! is_null($wkhtmlPath) && file_exists($wkhtmlPath) )
+        {
+            return $wkhtmlPath;
+        }
+        foreach ( $this->wkhtmlLocations as $path )
+        {
+            if ( file_exists($path) )
+            {
+                return $path;
+            }
+        }
+        return null;
     }
 
     /**

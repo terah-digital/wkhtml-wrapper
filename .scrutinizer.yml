@@ -33,3 +33,7 @@ tools:
     php_cpd:
         enabled: true
         excluded_dirs: [vendor, tests]
+build:
+    dependencies:
+        before:
+            - sudo apt-get install -y wkhtmltopdf
