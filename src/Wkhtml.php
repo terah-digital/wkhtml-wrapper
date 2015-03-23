@@ -40,6 +40,8 @@ class Wkhtml
 
     /** @var bool */
     protected $generated    = false;
+    
+    protected $xvfbPrefix   = 'xvfb-run --server-args="-screen 0, 1024x768x24"';
 
     protected $wkhtmlLocations = [
         '/usr/bin/wkhtmltopdf', // Ubuntu
