@@ -36,4 +36,4 @@ tools:
 build:
     dependencies:
         before:
-            - sudo apt-get install -y wkhtmltopdf
+            - sudo apt-get install -y wkhtmltopdf xvfb
