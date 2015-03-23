@@ -42,7 +42,7 @@ $pdf->fromUri('http://google.com/')->generate();
 
 $pdf->fromFile('/path/to/html/report.html')->generate();
 
-$pdf->fromString('http://google.com/')->generate();
+$pdf->fromString('<html>...</html>')->generate();
 
 
 ```
@@ -54,7 +54,7 @@ $pdf->fromUri('http://google.com/')->toFile();
 
 $pdf->fromFile('/path/to/html/report.html')->toBrowser('/path/to/new/pdffile.pdf');
 
-$myPdfString = $pdf->fromString('http://google.com/')->toString();
+$myPdfString = $pdf->fromUri('http://google.com/')->toString();
 
 
 ```
