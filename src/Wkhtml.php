@@ -183,7 +183,7 @@ class Wkhtml
         $orientation    = '--orientation ' . escapeshellarg($this->orientation);
         $source         = escapeshellarg($this->fileSource . $this->uriSource);
         $tempPath       = escapeshellarg($fullTempPath);
-        $command        = "{$this->wkhtmlPath} {$orientation} {$source} {$tempPath}";
+        $command        = "{$this->xvfbPrefix} {$this->wkhtmlPath} {$orientation} {$source} {$tempPath}";
         exec($command, $output, $result);
         if ( $result !== 0 )
         {
