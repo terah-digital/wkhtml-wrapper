@@ -41,7 +41,8 @@ class Wkhtml
     /** @var bool */
     protected $generated    = false;
     
-    protected $xvfbPrefix   = 'xvfb-run --server-args="-screen 0, 1024x768x24"';
+    protected $xvfbBinary   = '/usr/bin/xvfb-run';
+    protected $xvfbArgs     = '--server-args="-screen 0, 1024x768x24"';
 
     protected $wkhtmlLocations = [
         '/usr/bin/wkhtmltopdf', // Ubuntu
@@ -183,7 +184,7 @@ class Wkhtml
         $orientation    = '--orientation ' . escapeshellarg($this->orientation);
         $source         = escapeshellarg($this->fileSource . $this->uriSource);
         $tempPath       = escapeshellarg($fullTempPath);
-        $command        = "{$this->xvfbPrefix} {$this->wkhtmlPath} {$orientation} {$source} {$tempPath}";
+        $command        = "{$this->xvfbBinary} {$this->xvfbArgs} {$this->wkhtmlPath} {$orientation} {$source} {$tempPath}";
         exec($command, $output, $result);
         if ( $result !== 0 )
         {
