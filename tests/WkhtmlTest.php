@@ -9,7 +9,7 @@ class WkhtmlTest extends \PHPUnit_Framework_TestCase
 
     public function setUp()
     {
-        $this->wkhtml = (new Wkhtml('/usr/local/bin/wkhtmltopdf'))->tempPath('/tmp/');
+        $this->wkhtml = (new Wkhtml('/usr/bin/wkhtmltopdf', '/usr/bin/xvfb-run',  '-e /dev/stdout --server-args="-screen 0, 1024x768x24"'))->tempPath('/tmp/');
     }
 
     public function testGeneratePdfFromUrl()
