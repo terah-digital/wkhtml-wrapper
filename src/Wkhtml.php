@@ -18,7 +18,7 @@ class Wkhtml
     protected $doCacheFile  = true;
 
     /** @var string */
-    protected $wkhtmlPath   = '';
+    protected $wkhtmlBinary = '';
 
     /** @var string */
     protected $orientation  = 'portrait';
@@ -40,7 +40,10 @@ class Wkhtml
 
     /** @var bool */
     protected $generated    = false;
-    
+
+    protected $xvfbLocations = [
+        '/usr/bin/xvfb-run', // Ubuntu
+    ];
     protected $xvfbBinary   = '/usr/bin/xvfb-run';
     protected $xvfbArgs     = '--server-args="-screen 0, 1024x768x24"';
 
@@ -48,29 +51,32 @@ class Wkhtml
         '/usr/bin/wkhtmltopdf', // Ubuntu
         '/usr/local/bin/wkhtmltopdf', // Mac
     ];
+
     /**
-     * @param string            $wkhtmlPath
+     * @param string            $wkhtmlBinary
      * @param LoggerInterface   $logger
      */
-    public function __construct($wkhtmlPath=null, LoggerInterface $logger=null)
+    public function __construct($wkhtmlBinary=null, $xvfbBinary=null, $xvfbArgs=null, LoggerInterface $logger=null)
     {
-        $wkhtmlPath = $this->findWkhtml($wkhtmlPath);
-        (new Assert($wkhtmlPath))->notEmpty()->file();
-        $this->wkhtmlPath   = $wkhtmlPath;
+        $wkhtmlBinary = $this->findWkhtml($wkhtmlBinary);
+        (new Assert($wkhtmlBinary))->notEmpty()->file();
+        $this->wkhtmlBinary = $wkhtmlBinary;
+        $this->xvfbBinary   = $this->findXvfb($xvfbBinary);
+        $this->xvfbArgs     = $xvfbArgs;
         $this->logger       = $logger ? $logger : new NullLogger();
         $this->tempPath(sys_get_temp_dir());
         $this->tempFile(str_replace($this->tempPath, '', tempnam($this->tempPath, 'pdf')));
     }
 
     /**
-     * @param string $wkhtmlPath
+     * @param string $wkhtmlBinary
      * @return string|null
      */
-    protected function findWkhtml($wkhtmlPath)
+    protected function findWkhtml($wkhtmlBinary)
     {
-        if ( ! is_null($wkhtmlPath) && file_exists($wkhtmlPath) )
+        if ( ! is_null($wkhtmlBinary) && file_exists($wkhtmlBinary) )
         {
-            return $wkhtmlPath;
+            return $wkhtmlBinary;
         }
         foreach ( $this->wkhtmlLocations as $path )
         {
@@ -80,6 +86,47 @@ class Wkhtml
             }
         }
         return null;
+    }
+
+    /**
+     * @param string $xvfbBinary
+     * @return string|null
+     */
+    protected function findXvfb($xvfbBinary=null)
+    {
+        if ( ! is_null($xvfbBinary) && file_exists($xvfbBinary) )
+        {
+            return $xvfbBinary;
+        }
+        foreach ( $this->xvfbLocations as $path )
+        {
+            if ( file_exists($path) )
+            {
+                return $path;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @param string $xvfbBinary
+     * @return $this
+     */
+    public function xvfbBinary($xvfbBinary)
+    {
+        (new Assert($xvfbBinary))->file("The xvfb binary does not exist.");
+        $this->xvfbBinary = $xvfbBinary;
+        return $this;
+    }
+
+    /**
+     * @param string $xvfbArgs
+     * @return $this
+     */
+    public function xvfbArgs($xvfbArgs)
+    {
+        $this->xvfbArgs = $xvfbArgs;
+        return $this;
     }
 
     /**
@@ -184,7 +231,7 @@ class Wkhtml
         $orientation    = '--orientation ' . escapeshellarg($this->orientation);
         $source         = escapeshellarg($this->fileSource . $this->uriSource);
         $tempPath       = escapeshellarg($fullTempPath);
-        $command        = "{$this->xvfbBinary} {$this->xvfbArgs} {$this->wkhtmlPath} {$orientation} {$source} {$tempPath}";
+        $command        = "{$this->xvfbBinary} {$this->xvfbArgs} {$this->wkhtmlBinary} {$orientation} {$source} {$tempPath}";
         exec($command, $output, $result);
         if ( $result !== 0 )
         {
@@ -203,7 +250,7 @@ class Wkhtml
     {
         if ( ! empty($this->stringSource) )
         {
-            $this->fileSource = $fullTempPath . '.tmp';
+            $this->fileSource = $fullTempPath . '.html';
             if ( ! file_put_contents($this->fileSource, $this->stringSource) )
             {
                 $this->error("Failed to save tmp file ({$this->fileSource}).");

@@ -19,7 +19,11 @@ class WkhtmlTest extends \PHPUnit_Framework_TestCase
             @unlink('/tmp/testing-pdf-logger.pdf');
             @unlink('/tmp/testing-pdf-logger-out.pdf');
         }
-        $success = $this->wkhtml->fromUri('http://google.com/')->tempFile('testing-pdf-logger.pdf')->orientation('landscape')->toFile('/tmp/testing-pdf-logger-out.pdf');
+        $success = $this->wkhtml
+            ->fromUri('http://google.com/')
+            ->tempFile('testing-pdf-logger.pdf')
+            ->orientation('landscape')
+            ->toFile('/tmp/testing-pdf-logger-out.pdf');
         $this->assertTrue($success);
     }
 
