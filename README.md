@@ -22,11 +22,13 @@ $ composer require terah/wkhtml-wrapper
 
 ``` php
 
-$pdf = new Terah\Wkhtml\Wkhtml('/path/to/your/wkhtmltopdf/binary', new Psr\Log\NullLogger());
+$pdf = new Terah\Wkhtml\Wkhtml('/path/to/wkhtmltopdf', '/path/to/xvfb-run', '--server-args="-screen 0, 1024x768x24"', new Psr\Log\NullLogger());
 
 
 ```
 ###Super basic usage
+
+This will fetch http://google.com, generate a pdf and save it to your system tmp directory.
 
 ```php
 
@@ -36,6 +38,9 @@ $pdf->fromUri('http://google.com/')->generate();
 ```
 
 ###Input Options - URI, file path or html string
+
+Generate pdfs from uri, file or html string and save to your tmp directory.
+
 ```php
 
 $pdf->fromUri('http://google.com/')->generate();
@@ -48,15 +53,21 @@ $pdf->fromString('<html>...</html>')->generate();
 ```
 
 ###Output Options - File, Browser or pdf string
+
+Create a pdf of http://google.com and save it to a file location.
+
 ```php
+$pdf->fromUri('http://google.com/')->toFile('/path/to/save/file/to.pdf');
+```
+Create a pdf from /path/to/html/report.html and output to the browser with a name of my-fancy-report.pdf
 
-$pdf->fromUri('http://google.com/')->toFile();
+```php
+$pdf->fromFile('/path/to/html/report.html')->toBrowser('my-fancy-report.pdf');
+```
+Generate a pdf from http://google.com/ and return it to the $myPdfString variable
 
-$pdf->fromFile('/path/to/html/report.html')->toBrowser('/path/to/new/pdffile.pdf');
-
+```php
 $myPdfString = $pdf->fromUri('http://google.com/')->toString();
-
-
 ```
 
 ###Other options - Orientation and temp file locations
@@ -72,8 +83,12 @@ $pdf->fromUri('http://google.com/')
 	->tempPath('/my/tmp/dir/')
 	// Set the filename to where wkhtml saves the file
 	->tempFile('my-awesome-report.pdf')
+	// Set the path to xvfb-run
+	->xvfbBinary('/path/to/xvfb-run')
+	// Set the args for xvfb-run
+	->xvfbArgs('--server-args="-screen 0, 1024x768x24"')
 	// Ship it to the browser
-	->toBrowser();
+	->toBrowser('my-report-name.pdf');
 
 
 ```

@@ -41,12 +41,18 @@ class Wkhtml
     /** @var bool */
     protected $generated    = false;
 
+    /** @var array */
     protected $xvfbLocations = [
         '/usr/bin/xvfb-run', // Ubuntu
     ];
+
+    /** @var null|string */
     protected $xvfbBinary   = '/usr/bin/xvfb-run';
+
+    /** @var null|string */
     protected $xvfbArgs     = '--server-args="-screen 0, 1024x768x24"';
 
+    /** @var array */
     protected $wkhtmlLocations = [
         '/usr/bin/wkhtmltopdf', // Ubuntu
         '/usr/local/bin/wkhtmltopdf', // Mac
