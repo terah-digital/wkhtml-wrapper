@@ -19,7 +19,23 @@ class WkhtmlTest extends \PHPUnit_Framework_TestCase
             @unlink('/tmp/testing-pdf-logger.pdf');
             @unlink('/tmp/testing-pdf-logger-out.pdf');
         }
-        $pdf = $this->wkhtml->fromUri('http://google.com/')->tempFile('testing-pdf-logger.pdf')->orientation('landscape')->toFile('/tmp/testing-pdf-logger-out.pdf');
-        $this->assertNotEmpty($pdf);
+        $success = $this->wkhtml->fromUri('http://google.com/')->tempFile('testing-pdf-logger.pdf')->orientation('landscape')->toFile('/tmp/testing-pdf-logger-out.pdf');
+        $this->assertTrue($success);
+    }
+
+    public function testGeneratePdfFromString()
+    {
+        if ( file_exists('/tmp/testing-pdf-logger.pdf') )
+        {
+            @unlink('/tmp/testing-pdf-logger.pdf');
+            @unlink('/tmp/testing-pdf-logger-out.pdf');
+        }
+        $myPdfFile = $this->wkhtml
+            ->fromString('<html><body><h1>Hello world</h1></body></html>')
+            ->tempPath('/tmp/')
+            ->tempFile('testing-pdf-logger.pdf')
+            ->orientation('landscape')
+            ->toString();
+        $this->assertNotEmpty($myPdfFile);
     }
 }
