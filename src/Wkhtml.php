@@ -3,7 +3,7 @@
 namespace Terah\Wkhtml;
 
 use Psr\Log\NullLogger;
-use Psr\Log\LoggerInterface;
+use Psr\Log\AbstractLogger;
 use Terah\Assert\Assert;
 
 class Wkhtml
@@ -23,7 +23,7 @@ class Wkhtml
     /** @var string */
     protected $orientation  = 'portrait';
 
-    /** @var LoggerInterface */
+    /** @var AbstractLogger */
     protected $logger       = null;
 
     /** @var string */
@@ -60,9 +60,9 @@ class Wkhtml
 
     /**
      * @param string            $wkhtmlBinary
-     * @param LoggerInterface   $logger
+     * @param AbstractLogger   $logger
      */
-    public function __construct($wkhtmlBinary=null, $xvfbBinary=null, $xvfbArgs=null, LoggerInterface $logger=null)
+    public function __construct($wkhtmlBinary=null, $xvfbBinary=null, $xvfbArgs=null, AbstractLogger $logger=null)
     {
         $wkhtmlBinary = $this->findWkhtml($wkhtmlBinary);
         (new Assert($wkhtmlBinary))->notEmpty()->file();
