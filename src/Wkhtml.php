@@ -4,7 +4,7 @@ namespace Terah\Wkhtml;
 
 use Psr\Log\NullLogger;
 use Psr\Log\AbstractLogger;
-use Terah\Assert\Assert;
+use function Terah\Assert\Assert;
 
 class Wkhtml
 {
@@ -65,7 +65,7 @@ class Wkhtml
     public function __construct($wkhtmlBinary=null, $xvfbBinary=null, $xvfbArgs=null, AbstractLogger $logger=null)
     {
         $wkhtmlBinary = $this->findWkhtml($wkhtmlBinary);
-        (new Assert($wkhtmlBinary))->notEmpty()->file();
+        Assert($wkhtmlBinary)->notEmpty()->file();
         $this->wkhtmlBinary = $wkhtmlBinary;
         $this->xvfbBinary   = $this->findXvfb($xvfbBinary);
         $this->xvfbArgs     = $xvfbArgs;
@@ -120,7 +120,7 @@ class Wkhtml
      */
     public function xvfbBinary($xvfbBinary)
     {
-        (new Assert($xvfbBinary))->file("The xvfb binary does not exist.");
+        Assert($xvfbBinary)->file("The xvfb binary does not exist.");
         $this->xvfbBinary = $xvfbBinary;
         return $this;
     }
@@ -141,7 +141,7 @@ class Wkhtml
      */
     public function tempPath($tempPath)
     {
-        (new Assert($tempPath))
+        Assert($tempPath)
             ->notEmpty('tmp_path cannot be empty')
             ->directory('tmp_path must be a directory')
             ->writeable('tmp_path must be writable.');
@@ -159,8 +159,8 @@ class Wkhtml
     public function tempFile($tempFile, $doCacheFile=true)
     {
         $tempFile = str_replace(DIRECTORY_SEPARATOR, '', $tempFile);
-        (new Assert($tempFile))->notEmpty('tmp_path cannot be empty');
-        (new Assert($doCacheFile))->boolean();
+        Assert($tempFile)->notEmpty('tmp_path cannot be empty');
+        Assert($doCacheFile)->boolean();
         $this->tempFile     = $tempFile;
         $this->doCacheFile  = false;
         $this->generated    = false;
@@ -213,7 +213,7 @@ class Wkhtml
     public function orientation($orientation)
     {
         $orientation = ucfirst(strtolower($orientation));
-        (new Assert($orientation))->inArray(['Landscape', 'Portrait'], "The orientation must be either landscape or portrait.");
+        Assert($orientation)->inArray(['Landscape', 'Portrait'], "The orientation must be either landscape or portrait.");
         $this->orientation = $orientation;
         $this->generated    = false;
         return $this;
@@ -230,9 +230,9 @@ class Wkhtml
             return true;
         }
         $fullTempPath = $this->getTempFullPath();
-        (new Assert($fullTempPath))->notEmpty();
+        Assert($fullTempPath)->notEmpty();
         $this->saveStringSourceToFile($fullTempPath);
-        (new Assert($this->fileSource . $this->uriSource))->notEmpty('A PDF source must be set.');
+        Assert($this->fileSource . $this->uriSource)->notEmpty('A PDF source must be set.');
 
         $orientation    = '--orientation ' . escapeshellarg($this->orientation);
         $source         = escapeshellarg($this->fileSource . $this->uriSource);
