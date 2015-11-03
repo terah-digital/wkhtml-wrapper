@@ -2,12 +2,13 @@
 
 namespace Terah\Wkhtml;
 
-use Psr\Log\NullLogger;
-use Psr\Log\AbstractLogger;
 use function Terah\Assert\Assert;
+use Terah\ColourLog\LoggerTrait;
 
 class Wkhtml
 {
+    use LoggerTrait;
+
     /** @var string */
     protected $tempPath     = '';
 
@@ -22,9 +23,6 @@ class Wkhtml
 
     /** @var string */
     protected $orientation  = 'portrait';
-
-    /** @var AbstractLogger */
-    protected $logger       = null;
 
     /** @var string */
     protected $uriSource    = '';
@@ -51,6 +49,7 @@ class Wkhtml
 
     /** @var null|string */
     protected $xvfbArgs     = '--server-args="-screen 0, 1024x768x24"';
+    protected $xvfbLog      = null;
 
     /** @var array */
     protected $wkhtmlLocations = [
@@ -59,17 +58,24 @@ class Wkhtml
     ];
 
     /**
-     * @param string            $wkhtmlBinary
-     * @param AbstractLogger   $logger
+     * @param array $settings
      */
-    public function __construct($wkhtmlBinary=null, $xvfbBinary=null, $xvfbArgs=null, AbstractLogger $logger=null)
+    public function __construct(array $settings)
     {
-        $wkhtmlBinary = $this->findWkhtml($wkhtmlBinary);
-        Assert($wkhtmlBinary)->notEmpty()->file();
-        $this->wkhtmlBinary = $wkhtmlBinary;
-        $this->xvfbBinary   = $this->findXvfb($xvfbBinary);
-        $this->xvfbArgs     = $xvfbArgs;
-        $this->logger       = $logger ? $logger : new NullLogger();
+        $wkhtmltopdf = $xvfb = $xvfb_args = null;
+        extract($settings);
+        $wkhtmltopdf = $this->findWkhtml($wkhtmltopdf);
+        Assert($wkhtmltopdf)->notEmpty()->file();
+        $this->wkhtmlBinary = $wkhtmltopdf;
+        if ( $xvfb === false )
+        {
+            $this->xvfbBinary = $this->xvfbArgs = '';
+        }
+        if ( $xvfb )
+        {
+            $this->xvfbBinary($this->findXvfb($xvfb));
+            $this->xvfbArgs     = $xvfb_args;
+        }
         $this->tempPath(sys_get_temp_dir());
         $this->tempFile(str_replace($this->tempPath, '', tempnam($this->tempPath, 'pdf')));
     }
@@ -112,6 +118,17 @@ class Wkhtml
             }
         }
         return null;
+    }
+
+    /**
+     * @param string $wkhtmlBinary
+     * @return $this
+     */
+    public function wkhtmlBinary($wkhtmlBinary)
+    {
+        Assert($wkhtmlBinary)->file("The wkhtml binary does not exist.");
+        $this->wkhtmlBinary = $wkhtmlBinary;
+        return $this;
     }
 
     /**
@@ -212,9 +229,9 @@ class Wkhtml
      */
     public function orientation($orientation)
     {
-        $orientation = ucfirst(strtolower($orientation));
+        $orientation        = ucfirst(strtolower($orientation));
         Assert($orientation)->inArray(['Landscape', 'Portrait'], "The orientation must be either landscape or portrait.");
-        $this->orientation = $orientation;
+        $this->orientation  = $orientation;
         $this->generated    = false;
         return $this;
     }
@@ -229,19 +246,29 @@ class Wkhtml
         {
             return true;
         }
-        $fullTempPath = $this->getTempFullPath();
+        $fullTempPath   = $this->getTempFullPath();
         Assert($fullTempPath)->notEmpty();
         $this->saveStringSourceToFile($fullTempPath);
-        Assert($this->fileSource . $this->uriSource)->notEmpty('A PDF source must be set.');
-
+        $source         = $this->uriSource;
+        if ( $this->fileSource )
+        {
+            $source         = $this->fileSource;
+            clearstatcache();
+            Assert($source)->file('A PDF source file does not exist.');
+        }
         $orientation    = '--orientation ' . escapeshellarg($this->orientation);
-        $source         = escapeshellarg($this->fileSource . $this->uriSource);
-        $tempPath       = escapeshellarg($fullTempPath);
-        $command        = "{$this->xvfbBinary} {$this->xvfbArgs} {$this->wkhtmlBinary} {$orientation} {$source} {$tempPath}";
+        $source         = escapeshellarg($source);
+        $fullTempPath   = escapeshellarg($fullTempPath);
+        $command        = "{$this->wkhtmlBinary} -q {$orientation} {$source} {$fullTempPath}";
+        if ( $this->xvfbBinary )
+        {
+            $command    = str_replace('wkhtmltopdf', 'wkhtmltopdf --use-xserver', $command);
+            $command    = "{$this->xvfbBinary} {$this->xvfbArgs} {$command}";
+        }
         exec($command, $output, $result);
         if ( $result !== 0 )
         {
-            $this->error('Failed to generate PDF', $output);
+            $this->error('Failed to generate PDF. Command: ' . $command, $output);
         }
         $this->generated = true;
         return $this;
