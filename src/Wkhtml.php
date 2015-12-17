@@ -3,6 +3,8 @@
 namespace Terah\Wkhtml;
 
 use function Terah\Assert\Assert;
+use function Terah\Assert\Validate;
+
 use Terah\ColourLog\LoggerTrait;
 
 class Wkhtml
@@ -329,7 +331,9 @@ class Wkhtml
     {
         $this->generate();
         $tempFile = $this->getTempFullPath();
-        return file_get_contents($tempFile);
+        $fileData =  file_get_contents($tempFile);
+        Assert($fileData)->notEmpty("The generated pdf file is empty");
+        return $fileData;
     }
 
     /**
