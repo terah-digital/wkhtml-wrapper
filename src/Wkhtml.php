@@ -23,6 +23,9 @@ class Wkhtml
     /** @var string */
     protected $wkhtmlBinary = '';
 
+    /** @var string  */
+    protected $wkhtmlArgs   = '';
+
     /** @var string */
     protected $orientation  = 'portrait';
 
@@ -130,6 +133,16 @@ class Wkhtml
     {
         Assert($wkhtmlBinary)->file("The wkhtml binary does not exist.");
         $this->wkhtmlBinary = $wkhtmlBinary;
+        return $this;
+    }
+
+    /**
+     * @param string $wkhtmlArgs
+     * @return $this
+     */
+    public function wkhtmlArgs($wkhtmlArgs)
+    {
+        $this->wkhtmlArgs = $wkhtmlArgs;
         return $this;
     }
 
@@ -261,10 +274,10 @@ class Wkhtml
         $orientation    = '--orientation ' . escapeshellarg($this->orientation);
         $source         = escapeshellarg($source);
         $fullTempPath   = escapeshellarg($fullTempPath);
-        $command        = "{$this->wkhtmlBinary} -q {$orientation} {$source} {$fullTempPath}";
+        $command        = "{$this->wkhtmlBinary} -q {$orientation} {$this->wkhtmlArgs} {$source} {$fullTempPath}";
         if ( $this->xvfbBinary )
         {
-            $command    = str_replace('wkhtmltopdf', 'wkhtmltopdf --use-xserver', $command);
+            $command    = str_replace('wkhtmltopdf', 'wkhtmltopdf --use-xserver --page-size A4', $command);
             $command    = "{$this->xvfbBinary} {$this->xvfbArgs} {$command}";
         }
         exec($command, $output, $result);
