@@ -70,7 +70,7 @@ class Wkhtml
         $wkhtmltopdf = $xvfb = $xvfb_args = null;
         extract($settings);
         $wkhtmltopdf = $this->findWkhtml($wkhtmltopdf);
-        Assert($wkhtmltopdf)->notEmpty()->file();
+        Assert($wkhtmltopdf)->notEmpty('Could not find the wkhtmltopdf binary installed on your system.')->file('Could not find the wkhtmltopdf binary installed on your system.');
         $this->wkhtmlBinary = $wkhtmltopdf;
         if ( $xvfb === false )
         {
