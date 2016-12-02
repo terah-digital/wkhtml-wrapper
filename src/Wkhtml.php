@@ -3,7 +3,6 @@
 namespace Terah\Wkhtml;
 
 use function Terah\Assert\Assert;
-use function Terah\Assert\Validate;
 
 use Terah\ColourLog\LoggerTrait;
 
@@ -252,14 +251,14 @@ class Wkhtml
     }
 
     /**
-     * @return $this|bool
+     * @return $this
      * @throws \Exception
      */
     public function generate()
     {
         if ( $this->generated )
         {
-            return true;
+            return $this;
         }
         $fullTempPath   = $this->getTempFullPath();
         Assert($fullTempPath)->notEmpty();
@@ -286,6 +285,7 @@ class Wkhtml
             $this->error('Failed to generate PDF. Command: ' . $command, $output);
         }
         $this->generated = true;
+
         return $this;
     }
 
