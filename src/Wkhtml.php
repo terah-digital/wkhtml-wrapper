@@ -101,6 +101,7 @@ class Wkhtml
                 return $path;
             }
         }
+
         return null;
     }
 
@@ -121,6 +122,7 @@ class Wkhtml
                 return $path;
             }
         }
+
         return null;
     }
 
@@ -132,6 +134,7 @@ class Wkhtml
     {
         Assert($wkhtmlBinary)->file("The wkhtml binary does not exist.");
         $this->wkhtmlBinary = $wkhtmlBinary;
+
         return $this;
     }
 
@@ -142,6 +145,7 @@ class Wkhtml
     public function wkhtmlArgs($wkhtmlArgs)
     {
         $this->wkhtmlArgs = $wkhtmlArgs;
+
         return $this;
     }
 
@@ -153,6 +157,7 @@ class Wkhtml
     {
         Assert($xvfbBinary)->file("The xvfb binary does not exist.");
         $this->xvfbBinary = $xvfbBinary;
+
         return $this;
     }
 
@@ -163,6 +168,7 @@ class Wkhtml
     public function xvfbArgs($xvfbArgs)
     {
         $this->xvfbArgs = $xvfbArgs;
+
         return $this;
     }
 
@@ -179,6 +185,7 @@ class Wkhtml
         $sep                = DIRECTORY_SEPARATOR;
         $this->tempPath     = str_replace($sep . $sep, $sep, $tempPath . $sep);
         $this->generated    = false;
+
         return $this;
     }
 
@@ -189,12 +196,13 @@ class Wkhtml
      */
     public function tempFile($tempFile, $doCacheFile=true)
     {
-        $tempFile = str_replace(DIRECTORY_SEPARATOR, '', $tempFile);
+        $tempFile           = str_replace(DIRECTORY_SEPARATOR, '', $tempFile);
         Assert($tempFile)->notEmpty('tmp_path cannot be empty');
         Assert($doCacheFile)->boolean();
         $this->tempFile     = $tempFile;
         $this->doCacheFile  = false;
         $this->generated    = false;
+
         return $this;
     }
 
@@ -208,6 +216,7 @@ class Wkhtml
         $this->fileSource   = '';
         $this->stringSource = '';
         $this->generated    = false;
+
         return $this;
     }
 
@@ -221,6 +230,7 @@ class Wkhtml
         $this->fileSource   = $source;
         $this->stringSource = '';
         $this->generated    = false;
+
         return $this;
     }
 
@@ -234,6 +244,7 @@ class Wkhtml
         $this->fileSource   = '';
         $this->stringSource = $source;
         $this->generated    = false;
+
         return $this;
     }
 
@@ -247,6 +258,7 @@ class Wkhtml
         Assert($orientation)->inArray(['Landscape', 'Portrait'], "The orientation must be either landscape or portrait.");
         $this->orientation  = $orientation;
         $this->generated    = false;
+
         return $this;
     }
 
@@ -304,6 +316,7 @@ class Wkhtml
                 $this->error("Failed to save tmp file ({$this->fileSource}).");
             }
         }
+
         return true;
     }
 
@@ -317,6 +330,7 @@ class Wkhtml
         header("Content-Disposition:attachment;filename='{$fileName}'");
         header('Content-type: application/pdf');
         readfile($this->getTempFullPath());
+
         exit;
     }
 
@@ -333,6 +347,7 @@ class Wkhtml
         {
             $this->error("Failed to copy PDF from {$tempFile} to {$fullPath}");
         }
+
         return true;
     }
 
@@ -346,6 +361,7 @@ class Wkhtml
         $tempFile = $this->getTempFullPath();
         $fileData =  file_get_contents($tempFile);
         Assert($fileData)->notEmpty("The generated pdf file is empty");
+
         return $fileData;
     }
 
