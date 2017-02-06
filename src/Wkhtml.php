@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Terah\Wkhtml;
 
@@ -66,19 +66,19 @@ class Wkhtml
      */
     public function __construct(array $settings)
     {
-        $wkhtmltopdf = $xvfb = $xvfb_args = null;
+        $wkhtmltopdf            = $xvfb = $xvfb_args = '';
         extract($settings);
-        $wkhtmltopdf = $this->findWkhtml($wkhtmltopdf);
+        $wkhtmltopdf            = $this->findWkhtml($wkhtmltopdf);
         Assert($wkhtmltopdf)->notEmpty('Could not find the wkhtmltopdf binary installed on your system.')->file('Could not find the wkhtmltopdf binary installed on your system.');
-        $this->wkhtmlBinary = $wkhtmltopdf;
+        $this->wkhtmlBinary     = $wkhtmltopdf;
         if ( $xvfb === false )
         {
-            $this->xvfbBinary = $this->xvfbArgs = '';
+            $this->xvfbBinary       = $this->xvfbArgs = '';
         }
         if ( $xvfb )
         {
             $this->xvfbBinary($this->findXvfb($xvfb));
-            $this->xvfbArgs     = $xvfb_args;
+            $this->xvfbArgs         = $xvfb_args;
         }
         $this->tempPath(sys_get_temp_dir());
         $this->tempFile(str_replace($this->tempPath, '', tempnam($this->tempPath, 'pdf')));
@@ -86,11 +86,11 @@ class Wkhtml
 
     /**
      * @param string $wkhtmlBinary
-     * @return string|null
+     * @return string
      */
-    protected function findWkhtml($wkhtmlBinary)
+    protected function findWkhtml(string $wkhtmlBinary) : string
     {
-        if ( ! is_null($wkhtmlBinary) && file_exists($wkhtmlBinary) )
+        if ( $wkhtmlBinary && file_exists($wkhtmlBinary) )
         {
             return $wkhtmlBinary;
         }
@@ -102,16 +102,16 @@ class Wkhtml
             }
         }
 
-        return null;
+        return '';
     }
 
     /**
      * @param string $xvfbBinary
-     * @return string|null
+     * @return string
      */
-    protected function findXvfb($xvfbBinary=null)
+    protected function findXvfb(string $xvfbBinary='') : string
     {
-        if ( ! is_null($xvfbBinary) && file_exists($xvfbBinary) )
+        if ( $xvfbBinary && file_exists($xvfbBinary) )
         {
             return $xvfbBinary;
         }
@@ -123,14 +123,14 @@ class Wkhtml
             }
         }
 
-        return null;
+        return '';
     }
 
     /**
      * @param string $wkhtmlBinary
-     * @return $this
+     * @return Wkhtml
      */
-    public function wkhtmlBinary($wkhtmlBinary)
+    public function wkhtmlBinary(string $wkhtmlBinary) : Wkhtml
     {
         Assert($wkhtmlBinary)->file("The wkhtml binary does not exist.");
         $this->wkhtmlBinary = $wkhtmlBinary;
@@ -140,9 +140,9 @@ class Wkhtml
 
     /**
      * @param string $wkhtmlArgs
-     * @return $this
+     * @return Wkhtml
      */
-    public function wkhtmlArgs($wkhtmlArgs)
+    public function wkhtmlArgs(string $wkhtmlArgs) : Wkhtml
     {
         $this->wkhtmlArgs = $wkhtmlArgs;
 
@@ -151,9 +151,9 @@ class Wkhtml
 
     /**
      * @param string $xvfbBinary
-     * @return $this
+     * @return Wkhtml
      */
-    public function xvfbBinary($xvfbBinary)
+    public function xvfbBinary(string $xvfbBinary) : Wkhtml
     {
         Assert($xvfbBinary)->file("The xvfb binary does not exist.");
         $this->xvfbBinary = $xvfbBinary;
@@ -163,9 +163,9 @@ class Wkhtml
 
     /**
      * @param string $xvfbArgs
-     * @return $this
+     * @return Wkhtml
      */
-    public function xvfbArgs($xvfbArgs)
+    public function xvfbArgs(string $xvfbArgs) : Wkhtml
     {
         $this->xvfbArgs = $xvfbArgs;
 
@@ -174,9 +174,9 @@ class Wkhtml
 
     /**
      * @param string $tempPath
-     * @return $this
+     * @return Wkhtml
      */
-    public function tempPath($tempPath)
+    public function tempPath(string $tempPath) : Wkhtml
     {
         Assert($tempPath)
             ->notEmpty('tmp_path cannot be empty')
@@ -192,9 +192,9 @@ class Wkhtml
     /**
      * @param string $tempFile
      * @param bool $doCacheFile
-     * @return $this
+     * @return Wkhtml
      */
-    public function tempFile($tempFile, $doCacheFile=true)
+    public function tempFile(string $tempFile, bool $doCacheFile=true) : Wkhtml
     {
         $tempFile           = str_replace(DIRECTORY_SEPARATOR, '', $tempFile);
         Assert($tempFile)->notEmpty('tmp_path cannot be empty');
@@ -208,9 +208,9 @@ class Wkhtml
 
     /**
      * @param string $source
-     * @return $this
+     * @return Wkhtml
      */
-    public function fromUri($source)
+    public function fromUri(string $source) : Wkhtml
     {
         $this->uriSource    = $source;
         $this->fileSource   = '';
@@ -222,9 +222,9 @@ class Wkhtml
 
     /**
      * @param string $source
-     * @return $this
+     * @return Wkhtml
      */
-    public function fromFile($source)
+    public function fromFile(string $source) : Wkhtml
     {
         $this->uriSource    = '';
         $this->fileSource   = $source;
@@ -236,9 +236,9 @@ class Wkhtml
 
     /**
      * @param string $source
-     * @return $this
+     * @return Wkhtml
      */
-    public function fromString($source)
+    public function fromString(string $source) : Wkhtml
     {
         $this->uriSource    = '';
         $this->fileSource   = '';
@@ -250,9 +250,9 @@ class Wkhtml
 
     /**
      * @param string $orientation
-     * @return $this
+     * @return Wkhtml
      */
-    public function orientation($orientation)
+    public function orientation(string $orientation) : Wkhtml
     {
         $orientation        = ucfirst(strtolower($orientation));
         Assert($orientation)->inArray(['Landscape', 'Portrait'], "The orientation must be either landscape or portrait.");
@@ -263,7 +263,7 @@ class Wkhtml
     }
 
     /**
-     * @return $this
+     * @return Wkhtml
      * @throws \Exception
      */
     public function generate()
@@ -306,7 +306,7 @@ class Wkhtml
      * @return bool
      * @throws \Exception
      */
-    protected function saveStringSourceToFile($fullTempPath)
+    protected function saveStringSourceToFile(string $fullTempPath) : bool
     {
         if ( ! empty($this->stringSource) )
         {
@@ -323,10 +323,10 @@ class Wkhtml
     /**
      * @param string|null $fileName
      */
-    public function toBrowser($fileName=null)
+    public function toBrowser(string $fileName='')
     {
         $this->generate();
-        $fileName = $fileName ? $fileName : $this->tempFile;
+        $fileName = $fileName ?: $this->tempFile;
         header("Content-Disposition:attachment;filename='{$fileName}'");
         header('Content-type: application/pdf');
         readfile($this->getTempFullPath());
@@ -339,7 +339,7 @@ class Wkhtml
      * @return bool
      * @throws \Exception
      */
-    public function toFile($fullPath)
+    public function toFile(string $fullPath) : bool
     {
         $this->generate();
         $tempFile = $this->getTempFullPath();
@@ -355,7 +355,7 @@ class Wkhtml
      * @return string
      * @throws \Exception
      */
-    public function toString()
+    public function toString() : string
     {
         $this->generate();
         $tempFile = $this->getTempFullPath();
@@ -368,7 +368,7 @@ class Wkhtml
     /**
      * @return string
      */
-    protected function getTempFullPath()
+    protected function getTempFullPath() : string
     {
         return $this->tempPath . $this->tempFile;
     }
@@ -378,7 +378,7 @@ class Wkhtml
      * @param array $context
      * @throws \Exception
      */
-    protected function error($message, array $context=[])
+    protected function error(string $message, array $context=[])
     {
         $this->logger->error($message, $context);
         $context = $context ? ": " . print_r($context, true) : '';
