@@ -4,11 +4,11 @@ namespace Terah\Wkhtml;
 
 use function Terah\Assert\Assert;
 
-use Terah\ColourLog\LoggerTrait;
+use Psr\Log\LoggerAwareTrait;
 
 class Wkhtml
 {
-    use LoggerTrait;
+    use LoggerAwareTrait;
 
     /** @var string */
     protected $tempPath     = '';
