@@ -96,7 +96,8 @@ $pdf->fromUri('http://google.com/')
 ## Testing
 
 ``` bash
-$ phpunit
+$ bin/tester tests/
+
 ```
 
 ## Contributing

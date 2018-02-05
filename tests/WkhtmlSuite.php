@@ -1,34 +1,40 @@
-<?php
+<?php declare(strict_types=1);
 
-namespace Terah\Wkhtml;
+namespace Terah\Assert\Test;
 
-class WkhtmlTest extends \PHPUnit_Framework_TestCase
-{
-    /** @var Wkhtml */
-    public $wkhtml = null;
+use function Terah\Assert\Assert;
+use Terah\Assert\Tester;
+use Terah\Assert\Suite;
+use Terah\Wkhtml\Wkhtml;
 
-    public function setUp()
-    {
-        $this->wkhtml = (new Wkhtml('/usr/bin/wkhtmltopdf', '/usr/bin/xvfb-run',  '-e /dev/stdout --server-args="-screen 0, 1024x768x24"'))->tempPath('/tmp/');
-    }
+Tester::suite('WkhtmlSuite')
 
-    public function testGeneratePdfFromUrl()
-    {
+    ->fixture('wkhtml', (new Wkhtml([
+        'wkhtmltopdf'       => '/usr/bin/wkhtmltopdf',
+        'pdf.xvfb'          => '/usr/bin/xvfb-run',
+         'xvfb_args'        => '-e /dev/stdout --server-args="-screen 0, 1024x768x24"',
+        ]))
+
+        ->tempPath('/tmp/'))
+
+    ->test('testGeneratePdfFromUrl', function(Suite $suite) {
+
         if ( file_exists('/tmp/testing-pdf-logger.pdf') )
         {
             @unlink('/tmp/testing-pdf-logger.pdf');
             @unlink('/tmp/testing-pdf-logger-out.pdf');
         }
-        $success = $this->wkhtml
+        $success = $suite->getFixture('wkhtml')
             ->fromUri('http://google.com/')
             ->tempFile('testing-pdf-logger.pdf')
             ->orientation('landscape')
             ->toFile('/tmp/testing-pdf-logger-out.pdf');
-        $this->assertTrue($success);
-    }
 
-    public function testGeneratePdfFromString()
-    {
+        Assert($success)->true();
+    })
+
+    ->test('testGeneratePdfFromString', function(Suite $suite) {
+
         if ( file_exists('/tmp/testing-pdf-logger.pdf') )
         {
             @unlink('/tmp/testing-pdf-logger.pdf');
@@ -40,6 +46,7 @@ class WkhtmlTest extends \PHPUnit_Framework_TestCase
             ->tempFile('testing-pdf-logger.pdf')
             ->orientation('landscape')
             ->toString();
-        $this->assertNotEmpty($myPdfFile);
-    }
-}
+
+        Assert($myPdfFile)->notEmpty();
+    })
+;
