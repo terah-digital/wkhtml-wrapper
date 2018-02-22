@@ -80,8 +80,6 @@ class Wkhtml
             $this->xvfbBinary($this->findXvfb($xvfb));
             $this->xvfbArgs         = $xvfb_args;
         }
-        $this->tempPath(sys_get_temp_dir());
-        $this->tempFile(str_replace($this->tempPath, '', tempnam($this->tempPath, 'pdf')));
     }
 
     /**
@@ -173,40 +171,6 @@ class Wkhtml
     }
 
     /**
-     * @param string $tempPath
-     * @return Wkhtml
-     */
-    public function tempPath(string $tempPath) : Wkhtml
-    {
-        Assert($tempPath)
-            ->notEmpty('tmp_path cannot be empty')
-            ->directory('tmp_path must be a directory')
-            ->writeable('tmp_path must be writable.');
-        $sep                = DIRECTORY_SEPARATOR;
-        $this->tempPath     = str_replace($sep . $sep, $sep, $tempPath . $sep);
-        $this->generated    = false;
-
-        return $this;
-    }
-
-    /**
-     * @param string $tempFile
-     * @param bool $doCacheFile
-     * @return Wkhtml
-     */
-    public function tempFile(string $tempFile, bool $doCacheFile=true) : Wkhtml
-    {
-        $tempFile           = str_replace(DIRECTORY_SEPARATOR, '', $tempFile);
-        Assert($tempFile)->notEmpty('tmp_path cannot be empty');
-        Assert($doCacheFile)->boolean();
-        $this->tempFile     = $tempFile;
-        $this->doCacheFile  = false;
-        $this->generated    = false;
-
-        return $this;
-    }
-
-    /**
      * @param string $source
      * @return Wkhtml
      */
@@ -272,29 +236,33 @@ class Wkhtml
         {
             return $this;
         }
-        $fullTempPath   = $this->getTempFullPath();
-        Assert($fullTempPath)->notEmpty();
-        $this->saveStringSourceToFile($fullTempPath);
-        $source         = $this->uriSource;
-        if ( $this->fileSource )
-        {
-            $source         = $this->fileSource;
-            clearstatcache();
-            Assert($source)->file('A PDF source file does not exist.');
-        }
+        $descriptorSpec     = [
+            0                   => ['pipe', 'r'], // stdin
+            1                   => ['pipe', 'w'], // stdout
+            2                   => ['pipe', 'w'], // stderr
+        ];
+
         $orientation    = '--orientation ' . escapeshellarg($this->orientation);
-        $source         = escapeshellarg($source);
-        $fullTempPath   = escapeshellarg($fullTempPath);
-        $command        = "{$this->wkhtmlBinary} -q {$orientation} {$this->wkhtmlArgs} {$source} {$fullTempPath}";
+        $wkhtmlBinary   = escapeshellarg($this->wkhtmlBinary);
+        $command        = "{$wkhtmlBinary} -q {$orientation} {$this->wkhtmlArgs} - -";
         if ( $this->xvfbBinary )
         {
-            $command    = str_replace('wkhtmltopdf', 'wkhtmltopdf --use-xserver --page-size A4', $command);
-            $command    = "{$this->xvfbBinary} {$this->xvfbArgs} {$command}";
+            $command        = str_replace('wkhtmltopdf', 'wkhtmltopdf --use-xserver --page-size A4', $command);
+            $command        = "{$this->xvfbBinary} {$this->xvfbArgs} {$command}";
         }
-        exec($command, $output, $result);
-        if ( $result !== 0 )
+        $process        = proc_open($command, $descriptorSpec, $pipes);
+        fwrite($pipes[0], $this->stringSource);
+        fclose($pipes[0]);
+        // Read the outputs
+        $this->content  = stream_get_contents($pipes[1]);
+        $errors         = stream_get_contents($pipes[2]);
+        // Close the process
+        fclose($pipes[1]);
+        proc_close($process);
+
+        if ( $errors )
         {
-            $this->error('Failed to generate PDF. Command: ' . $command, $output);
+            $this->error('Failed to generate PDF. Command: ' . $command, [$errors]);
         }
         $this->generated = true;
 
@@ -302,34 +270,14 @@ class Wkhtml
     }
 
     /**
-     * @param string $fullTempPath
-     * @return bool
-     * @throws \Exception
-     */
-    protected function saveStringSourceToFile(string $fullTempPath) : bool
-    {
-        if ( ! empty($this->stringSource) )
-        {
-            $this->fileSource = $fullTempPath . '.html';
-            if ( ! file_put_contents($this->fileSource, $this->stringSource) )
-            {
-                $this->error("Failed to save tmp file ({$this->fileSource}).");
-            }
-        }
-
-        return true;
-    }
-
-    /**
      * @param string|null $fileName
      */
-    public function toBrowser(string $fileName='')
+    public function toBrowser(string $fileName='pdf_file')
     {
         $this->generate();
-        $fileName = $fileName ?: $this->tempFile;
         header("Content-Disposition:attachment;filename='{$fileName}'");
         header('Content-type: application/pdf');
-        readfile($this->getTempFullPath());
+        echo $this->content;
 
         exit;
     }
@@ -342,10 +290,10 @@ class Wkhtml
     public function toFile(string $fullPath) : bool
     {
         $this->generate();
-        $tempFile = $this->getTempFullPath();
-        if ( ! copy($tempFile, $fullPath) )
+        Assert($this->content)->notEmpty("The generated pdf file is empty");
+        if ( ! file_put_contents($fullPath, $this->content) )
         {
-            $this->error("Failed to copy PDF from {$tempFile} to {$fullPath}");
+            $this->error("Failed to copy PDF to {$fullPath}");
         }
 
         return true;
@@ -358,19 +306,9 @@ class Wkhtml
     public function toString() : string
     {
         $this->generate();
-        $tempFile = $this->getTempFullPath();
-        $fileData =  file_get_contents($tempFile);
-        Assert($fileData)->notEmpty("The generated pdf file is empty");
+        Assert($this->content)->notEmpty("The generated pdf file is empty");
 
-        return $fileData;
-    }
-
-    /**
-     * @return string
-     */
-    protected function getTempFullPath() : string
-    {
-        return $this->tempPath . $this->tempFile;
+        return $this->content;
     }
 
     /**

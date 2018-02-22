@@ -79,10 +79,6 @@ $pdf->fromUri('http://google.com/')
 
 	// With landscape orientation;
 	->orienation('Landscape')
-	// Set the path to where wkhtml saves the file
-	->tempPath('/my/tmp/dir/')
-	// Set the filename to where wkhtml saves the file
-	->tempFile('my-awesome-report.pdf')
 	// Set the path to xvfb-run
 	->xvfbBinary('/path/to/xvfb-run')
 	// Set the args for xvfb-run
