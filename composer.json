@@ -6,7 +6,7 @@
         "wkhtml-wrapper",
         "wkhtmltopdf"
     ],
-    "homepage": "https://github.com/terah/wkhtml-wrapper",
+    "homepage": "https://git.terah.com.au/terah/wkhtml-wrapper",
     "license": "MIT",
     "authors": [
         {

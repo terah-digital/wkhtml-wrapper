@@ -1,6 +1,6 @@
 # wkhtml-wrapper
 
-[![Latest Version](https://img.shields.io/github/release/terah/wkhtml-wrapper.svg?style=flat-square)](https://github.com/terah/wkhtml-wrapper/releases)
+[![Latest Version](https://img.shields.io/github/release/terah/wkhtml-wrapper.svg?style=flat-square)](https://git.terah.com.au/terah/wkhtml-wrapper/releases)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE.md)
 [![Build Status](https://img.shields.io/travis/terah/wkhtml-wrapper/master.svg?style=flat-square)](https://travis-ci.org/terah/wkhtml-wrapper)
 [![Coverage Status](https://img.shields.io/scrutinizer/coverage/g/terah/wkhtml-wrapper.svg?style=flat-square)](https://scrutinizer-ci.com/g/terah/wkhtml-wrapper/code-structure)
