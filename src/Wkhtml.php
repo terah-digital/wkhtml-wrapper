@@ -319,7 +319,8 @@ class Wkhtml
     protected function error(string $message, array $context=[])
     {
         $this->logger->error($message, $context);
-        $context = $context ? ": " . print_r($context, true) : '';
+        $context                = $context ? ": " . print_r($context, true) : '';
+
         throw new \Exception($message . $context);
     }
 }
