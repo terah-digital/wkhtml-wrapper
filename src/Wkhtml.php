@@ -131,7 +131,7 @@ class Wkhtml
     public function wkhtmlBinary(string $wkhtmlBinary) : Wkhtml
     {
         Assert($wkhtmlBinary)->file("The wkhtml binary does not exist.");
-        $this->wkhtmlBinary = $wkhtmlBinary;
+        $this->wkhtmlBinary     = $wkhtmlBinary;
 
         return $this;
     }
@@ -142,7 +142,7 @@ class Wkhtml
      */
     public function wkhtmlArgs(string $wkhtmlArgs) : Wkhtml
     {
-        $this->wkhtmlArgs = $wkhtmlArgs;
+        $this->wkhtmlArgs   = $wkhtmlArgs;
 
         return $this;
     }
@@ -154,7 +154,7 @@ class Wkhtml
     public function xvfbBinary(string $xvfbBinary) : Wkhtml
     {
         Assert($xvfbBinary)->file("The xvfb binary does not exist.");
-        $this->xvfbBinary = $xvfbBinary;
+        $this->xvfbBinary       = $xvfbBinary;
 
         return $this;
     }
@@ -165,7 +165,7 @@ class Wkhtml
      */
     public function xvfbArgs(string $xvfbArgs) : Wkhtml
     {
-        $this->xvfbArgs = $xvfbArgs;
+        $this->xvfbArgs         = $xvfbArgs;
 
         return $this;
     }
@@ -176,10 +176,10 @@ class Wkhtml
      */
     public function fromUri(string $source) : Wkhtml
     {
-        $this->uriSource    = $source;
-        $this->fileSource   = '';
-        $this->stringSource = '';
-        $this->generated    = false;
+        $this->uriSource        = $source;
+        $this->fileSource       = '';
+        $this->stringSource     = '';
+        $this->generated        = false;
 
         return $this;
     }
@@ -190,10 +190,10 @@ class Wkhtml
      */
     public function fromFile(string $source) : Wkhtml
     {
-        $this->uriSource    = '';
-        $this->fileSource   = $source;
-        $this->stringSource = '';
-        $this->generated    = false;
+        $this->uriSource        = '';
+        $this->fileSource       = $source;
+        $this->stringSource     = '';
+        $this->generated        = false;
 
         return $this;
     }
@@ -204,10 +204,10 @@ class Wkhtml
      */
     public function fromString(string $source) : Wkhtml
     {
-        $this->uriSource    = '';
-        $this->fileSource   = '';
-        $this->stringSource = $source;
-        $this->generated    = false;
+        $this->uriSource        = '';
+        $this->fileSource       = '';
+        $this->stringSource     = $source;
+        $this->generated        = false;
 
         return $this;
     }
@@ -218,10 +218,10 @@ class Wkhtml
      */
     public function orientation(string $orientation) : Wkhtml
     {
-        $orientation        = ucfirst(strtolower($orientation));
+        $orientation            = ucfirst(strtolower($orientation));
         Assert($orientation)->inArray(['Landscape', 'Portrait'], "The orientation must be either landscape or portrait.");
-        $this->orientation  = $orientation;
-        $this->generated    = false;
+        $this->orientation      = $orientation;
+        $this->generated        = false;
 
         return $this;
     }
@@ -236,26 +236,28 @@ class Wkhtml
         {
             return $this;
         }
-        $descriptorSpec     = [
-            0                   => ['pipe', 'r'], // stdin
-            1                   => ['pipe', 'w'], // stdout
-            2                   => ['pipe', 'w'], // stderr
+        Assert($this->stringSource)->notEmpty('There is no content to generate a pdf from');
+        $descriptorSpec         = [
+            0                       => ['pipe', 'r'], // stdin
+            1                       => ['pipe', 'w'], // stdout
+            2                       => ['pipe', 'w'], // stderr
         ];
 
-        $orientation    = '--orientation ' . escapeshellarg($this->orientation);
-        $wkhtmlBinary   = escapeshellarg($this->wkhtmlBinary);
-        $command        = "{$wkhtmlBinary} -q {$orientation} {$this->wkhtmlArgs} - -";
+        $orientation            = '--orientation ' . escapeshellarg($this->orientation);
+        $wkhtmlBinary           = escapeshellarg($this->wkhtmlBinary);
+        $command                = "{$wkhtmlBinary} -q {$orientation} {$this->wkhtmlArgs} - -";
         if ( $this->xvfbBinary )
         {
-            $command        = str_replace('wkhtmltopdf', 'wkhtmltopdf --use-xserver --page-size A4', $command);
-            $command        = "{$this->xvfbBinary} {$this->xvfbArgs} {$command}";
+            $command                = str_replace('wkhtmltopdf', 'wkhtmltopdf --use-xserver --page-size A4', $command);
+            $command                = "{$this->xvfbBinary} {$this->xvfbArgs} {$command}";
         }
-        $process        = proc_open($command, $descriptorSpec, $pipes);
+        $this->logger->info("Generating PDF with command: ({$command})");
+        $process                = proc_open($command, $descriptorSpec, $pipes);
         fwrite($pipes[0], $this->stringSource);
         fclose($pipes[0]);
         // Read the outputs
-        $this->content  = stream_get_contents($pipes[1]);
-        $errors         = stream_get_contents($pipes[2]);
+        $this->content          = stream_get_contents($pipes[1]);
+        $errors                 = stream_get_contents($pipes[2]);
         // Close the process
         fclose($pipes[1]);
         proc_close($process);
@@ -264,7 +266,7 @@ class Wkhtml
         {
             $this->error('Failed to generate PDF. Command: ' . $command, [$errors]);
         }
-        $this->generated = true;
+        $this->generated        = true;
 
         return $this;
     }
