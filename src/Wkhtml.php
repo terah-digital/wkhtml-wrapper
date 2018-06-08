@@ -32,9 +32,6 @@ class Wkhtml
     protected $uriSource    = '';
 
     /** @var string */
-    protected $fileSource   = '';
-
-    /** @var string */
     protected $stringSource = '';
 
     /** @var string */
@@ -177,7 +174,6 @@ class Wkhtml
     public function fromUri(string $source) : Wkhtml
     {
         $this->uriSource        = $source;
-        $this->fileSource       = '';
         $this->stringSource     = '';
         $this->generated        = false;
 
@@ -191,8 +187,7 @@ class Wkhtml
     public function fromFile(string $source) : Wkhtml
     {
         $this->uriSource        = '';
-        $this->fileSource       = $source;
-        $this->stringSource     = '';
+        $this->stringSource     = file_get_contents($source);
         $this->generated        = false;
 
         return $this;
@@ -205,7 +200,6 @@ class Wkhtml
     public function fromString(string $source) : Wkhtml
     {
         $this->uriSource        = '';
-        $this->fileSource       = '';
         $this->stringSource     = $source;
         $this->generated        = false;
 
