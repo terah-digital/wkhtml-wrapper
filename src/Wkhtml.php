@@ -2,7 +2,8 @@
 
 namespace Terah\Wkhtml;
 
-use function Terah\Assert\Assert;
+use Exception;
+use Terah\Assert\Assert;
 
 use Psr\Log\LoggerAwareTrait;
 
@@ -10,63 +11,46 @@ class Wkhtml
 {
     use LoggerAwareTrait;
 
-    /** @var string */
-    protected $tempPath     = '';
+    protected string $tempPath      = '';
 
-    /** @var string */
-    protected $tempFile     = '';
+    protected string $tempFile      = '';
 
-    /** @var bool */
-    protected $doCacheFile  = true;
+    protected bool $doCacheFile     = true;
 
-    /** @var string */
-    protected $wkhtmlBinary = '';
+    protected string $wkhtmlBinary  = '';
 
-    /** @var string  */
-    protected $wkhtmlArgs   = '';
+    protected string $wkhtmlArgs    = '';
 
-    /** @var string */
-    protected $orientation  = 'portrait';
+    protected string $orientation   = 'portrait';
 
-    /** @var string */
-    protected $uriSource    = '';
+    protected string $uriSource     = '';
 
-    /** @var string */
-    protected $stringSource = '';
+    protected string $stringSource  = '';
 
-    /** @var string */
-    protected $content      = '';
+    protected string $content       = '';
 
-    /** @var bool */
-    protected $generated    = false;
+    protected bool $generated       = false;
 
-    /** @var array */
-    protected $xvfbLocations = [
+    protected array $xvfbLocations  = [
         '/usr/bin/xvfb-run', // Ubuntu
     ];
 
-    /** @var null|string */
-    protected $xvfbBinary   = '/usr/bin/xvfb-run';
+    protected ?string $xvfbBinary   = '/usr/bin/xvfb-run';
 
-    /** @var null|string */
-    protected $xvfbArgs     = '--server-args="-screen 0, 1024x768x24"';
-    protected $xvfbLog      = null;
+    protected ?string $xvfbArgs     = '--server-args="-screen 0, 1024x768x24"';
 
-    /** @var array */
-    protected $wkhtmlLocations = [
+    protected array $wkhtmlLocations = [
         '/usr/bin/wkhtmltopdf', // Ubuntu
         '/usr/local/bin/wkhtmltopdf', // Mac
     ];
 
-    /**
-     * @param array $settings
-     */
+
     public function __construct(array $settings)
     {
         $wkhtmltopdf            = $xvfb = $xvfb_args = '';
         extract($settings);
         $wkhtmltopdf            = $this->findWkhtml($wkhtmltopdf);
-        Assert($wkhtmltopdf)->notEmpty('Could not find the wkhtmltopdf binary installed on your system.')->file('Could not find the wkhtmltopdf binary installed on your system.');
+        Assert::that($wkhtmltopdf)->notEmpty('Could not find the wkhtmltopdf binary installed on your system.')->file('Could not find the wkhtmltopdf binary installed on your system.');
         $this->wkhtmlBinary     = $wkhtmltopdf;
         if ( $xvfb === false )
         {
@@ -79,10 +63,7 @@ class Wkhtml
         }
     }
 
-    /**
-     * @param string $wkhtmlBinary
-     * @return string
-     */
+
     protected function findWkhtml(string $wkhtmlBinary) : string
     {
         if ( $wkhtmlBinary && file_exists($wkhtmlBinary) )
@@ -100,10 +81,7 @@ class Wkhtml
         return '';
     }
 
-    /**
-     * @param string $xvfbBinary
-     * @return string
-     */
+
     protected function findXvfb(string $xvfbBinary='') : string
     {
         if ( $xvfbBinary && file_exists($xvfbBinary) )
@@ -121,22 +99,16 @@ class Wkhtml
         return '';
     }
 
-    /**
-     * @param string $wkhtmlBinary
-     * @return Wkhtml
-     */
+
     public function wkhtmlBinary(string $wkhtmlBinary) : Wkhtml
     {
-        Assert($wkhtmlBinary)->file("The wkhtml binary does not exist.");
+        Assert::that($wkhtmlBinary)->file("The wkhtml binary does not exist.");
         $this->wkhtmlBinary     = $wkhtmlBinary;
 
         return $this;
     }
 
-    /**
-     * @param string $wkhtmlArgs
-     * @return Wkhtml
-     */
+
     public function wkhtmlArgs(string $wkhtmlArgs) : Wkhtml
     {
         $this->wkhtmlArgs   = $wkhtmlArgs;
@@ -144,22 +116,16 @@ class Wkhtml
         return $this;
     }
 
-    /**
-     * @param string $xvfbBinary
-     * @return Wkhtml
-     */
+
     public function xvfbBinary(string $xvfbBinary) : Wkhtml
     {
-        Assert($xvfbBinary)->file("The xvfb binary does not exist.");
+        Assert::that($xvfbBinary)->file("The xvfb binary does not exist.");
         $this->xvfbBinary       = $xvfbBinary;
 
         return $this;
     }
 
-    /**
-     * @param string $xvfbArgs
-     * @return Wkhtml
-     */
+
     public function xvfbArgs(string $xvfbArgs) : Wkhtml
     {
         $this->xvfbArgs         = $xvfbArgs;
@@ -167,10 +133,7 @@ class Wkhtml
         return $this;
     }
 
-    /**
-     * @param string $source
-     * @return Wkhtml
-     */
+
     public function fromUri(string $source) : Wkhtml
     {
         $this->uriSource        = $source;
@@ -180,10 +143,7 @@ class Wkhtml
         return $this;
     }
 
-    /**
-     * @param string $source
-     * @return Wkhtml
-     */
+
     public function fromFile(string $source) : Wkhtml
     {
         $this->uriSource        = '';
@@ -193,10 +153,7 @@ class Wkhtml
         return $this;
     }
 
-    /**
-     * @param string $source
-     * @return Wkhtml
-     */
+
     public function fromString(string $source) : Wkhtml
     {
         $this->uriSource        = '';
@@ -206,31 +163,25 @@ class Wkhtml
         return $this;
     }
 
-    /**
-     * @param string $orientation
-     * @return Wkhtml
-     */
+
     public function orientation(string $orientation) : Wkhtml
     {
         $orientation            = ucfirst(strtolower($orientation));
-        Assert($orientation)->inArray(['Landscape', 'Portrait'], "The orientation must be either landscape or portrait.");
+        Assert::that($orientation)->inArray(['Landscape', 'Portrait'], "The orientation must be either landscape or portrait.");
         $this->orientation      = $orientation;
         $this->generated        = false;
 
         return $this;
     }
 
-    /**
-     * @return Wkhtml
-     * @throws \Exception
-     */
-    public function generate()
+
+    public function generate() : Wkhtml
     {
         if ( $this->generated )
         {
             return $this;
         }
-        Assert($this->stringSource)->notEmpty('There is no content to generate a pdf from');
+        Assert::that($this->stringSource)->notEmpty('There is no content to generate a pdf from');
         $descriptorSpec         = [
             0                       => ['pipe', 'r'], // stdin
             1                       => ['pipe', 'w'], // stdout
@@ -265,10 +216,8 @@ class Wkhtml
         return $this;
     }
 
-    /**
-     * @param string|null $fileName
-     */
-    public function toBrowser(string $fileName='pdf_file')
+
+    public function toBrowser(string $fileName='pdf_file') : void
     {
         $this->generate();
         header("Content-Disposition:attachment;filename='{$fileName}'");
@@ -278,15 +227,11 @@ class Wkhtml
         exit;
     }
 
-    /**
-     * @param string $fullPath
-     * @return bool
-     * @throws \Exception
-     */
+
     public function toFile(string $fullPath) : bool
     {
         $this->generate();
-        Assert($this->content)->notEmpty("The generated pdf file is empty");
+        Assert::that($this->content)->notEmpty("The generated pdf file is empty");
         if ( ! file_put_contents($fullPath, $this->content) )
         {
             $this->error("Failed to copy PDF to {$fullPath}");
@@ -295,28 +240,21 @@ class Wkhtml
         return true;
     }
 
-    /**
-     * @return string
-     * @throws \Exception
-     */
+
     public function toString() : string
     {
         $this->generate();
-        Assert($this->content)->notEmpty("The generated pdf file is empty");
+        Assert::that($this->content)->notEmpty("The generated pdf file is empty");
 
         return $this->content;
     }
 
-    /**
-     * @param string $message
-     * @param array $context
-     * @throws \Exception
-     */
-    protected function error(string $message, array $context=[])
+
+    protected function error(string $message, array $context=[]) : void
     {
         $this->logger->error($message, $context);
         $context                = $context ? ": " . print_r($context, true) : '';
 
-        throw new \Exception($message . $context);
+        throw new Exception($message . $context);
     }
 }

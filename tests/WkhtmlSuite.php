@@ -2,7 +2,7 @@
 
 namespace Terah\Assert\Test;
 
-use function Terah\Assert\Assert;
+use Terah\Assert\Assert;
 use Terah\Assert\Tester;
 use Terah\Assert\Suite;
 use Terah\Wkhtml\Wkhtml;
@@ -30,7 +30,7 @@ Tester::suite('WkhtmlSuite')
             ->orientation('landscape')
             ->toFile('/tmp/testing-pdf-logger-out.pdf');
 
-        Assert($success)->true();
+        Assert::that($success)->true();
     })
 
     ->test('testGeneratePdfFromString', function(Suite $suite) {
@@ -47,6 +47,6 @@ Tester::suite('WkhtmlSuite')
             ->orientation('landscape')
             ->toString();
 
-        Assert($myPdfFile)->notEmpty();
+        Assert::that($myPdfFile)->notEmpty();
     })
 ;

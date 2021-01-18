@@ -17,9 +17,9 @@
         }
     ],
     "require": {
-        "php" : ">=7.0"
+        "php" : ">=7.4"
         ,"psr/log": "1.0.0"
-        ,"terah/fluent-assert": "4.*"
+        ,"terah/fluent-assert": "6.*"
     },
     "require-dev": {
         "scrutinizer/ocular": "~1.1"
